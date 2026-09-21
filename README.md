@@ -38,7 +38,7 @@ skills/
   windows-remote-admin/       # vào Windows/WSL2 từ xa: SSH, portproxy, wsl.exe, schtasks
 sources/
   client-sample/              # file client mẫu (orig từ ui.pak + mod 3+6 ô + config) — verify offline
-scripts/audit.sh              # quét secret/PII — chứng minh repo này đã được lọc sạch
+scripts/audit.sh + .githooks/ # quét secret/PII: cây hiện tại + lịch sử git (mục 1b: chỉ cảnh báo)
 NOTICE.md                     # nguồn gốc & bản quyền
 ```
 
@@ -73,5 +73,5 @@ vào tài liệu dùng chung, hãy dùng placeholder + cách tự xác định:*
 ## Ghi chú
 
 - Repo phục vụ **một server private tự host + nghiên cứu/offline**. Không kèm binary, không kèm client.
-- IP trong repo là **IP LAN nội bộ**; không có mật khẩu/khoá trong repo (đã kiểm bằng `scripts/audit.sh`).
+- IP trong repo là **IP LAN nội bộ**; **không có credential của chủ repo** và các giá trị mặc định của pack/wiki cộng đồng đã được bỏ khỏi văn bản (không ghi giá trị) — đã kiểm bằng `scripts/audit.sh`. Lưu ý: audit.sh còn thấy các giá trị cũ trong **lịch sử git** (mục 1b, chỉ cảnh báo) ⇒ nếu là credential thật của bạn thì phải rotate.
 - Nguồn gốc tài liệu cộng đồng & bản quyền: xem `NOTICE.md`.

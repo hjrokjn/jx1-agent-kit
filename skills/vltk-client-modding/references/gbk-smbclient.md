@@ -8,11 +8,12 @@ Chuỗi mojibake hiện trong `ls` output CHÍNH LÀ byte GBK render dưới d�
 
 Ví dụ (top bar ini):
 ```bash
-smbclient "//<GAME_HOST_IP>/VoLamTruyenKy" -U "<SMB_USER>%<pass>" -m SMB3 \
+smbclient -A ~/.smbcreds "//<GAME_HOST_IP>/VoLamTruyenKy" -m SMB3 \
   -c 'cd CLIENT\ui\ctc; get "¶¥²¿¿ØÖÆÌõ.ini" /tmp/topbar.ini'
 ```
 - `¶¥²¿¿ØÖÆÌõ.ini` = mojibake của `顶部控制条.ini`
 - KHÔNG được gõ `顶部控制条.ini` trực tiếp (UTF-8 → fail)
+- Credential: `printf 'username=<SMB_USER>\npassword=<MAT_KHAU>\n' > ~/.smbcreds && chmod 600 ~/.smbcreds` rồi dùng `-A ~/.smbcreds`. KHÔNG truyền `-U "user%pass"` (mật khẩu vào argv + shell history).
 
 ## Decode mojibake → tên thật (Python)
 ```python

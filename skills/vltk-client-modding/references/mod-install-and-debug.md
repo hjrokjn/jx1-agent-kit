@@ -85,13 +85,28 @@ Ca thật: pack `NPC PLAYER HIỆN BANG` (baseline 04/07) ghi đè **8 file serv
 
 **Trình tự bắt buộc:**
 
+`PACK_SRC` = cây pack **bản sửa sẽ ghi** · `PACK_ORIGINAL` = `ORIGINAL-GỐC` trong pack · `/home/jxser` = bản **đang chạy**.
+
 ```bash
 # 0. backup NGUYÊN TRẠNG thư mục sẽ ghi đè (giữ cấu trúc path để revert)
 mkdir -p /home/jxser/_backup_<tênpack>_$(date +%Y%m%d_%H%M%S)
 # 1. SO md5 3 chiều TỪNG FILE (đang chạy ↔ pack ORIGINAL ↔ pack bản sửa)
-for f in $(cd PACK_ORIGINAL && find . -type f); do
-  a=$(md5sum "PACK_ORIGINAL/$f"|cut -c1-8); b=$(md5sum "/home/jxser/${f#./}"|cut -c1-8)
-  [ "$a" = "$b" ] || echo "LECH BAN: $f"; done
+# FAIL-CLOSED: đọc không được / thiếu file / md5 rỗng ⇒ coi là LỆCH và DỪNG.
+# Không bao giờ kết luận "0 lệch" khi chưa so được file nào, và lặp ĐÚNG tập sẽ ghi (PACK_SRC).
+diffs=0; checked=0
+while IFS= read -r -d '' f; do                 # -print0 + read -d '' ⇒ tên file có space/UTF-8 vẫn đúng
+  rel="${f#./}"; live="/home/jxser/$rel"
+  [ -f "PACK_ORIGINAL/$rel" ] || { echo "THIEU file trong pack goc: $rel => DUNG"; exit 1; }
+  [ -f "$live" ] || { echo "CHUA CO tren server: $rel (file moi) => KHONG ghi de ca cay"; diffs=$((diffs+1)); continue; }
+  a=$(md5sum < "PACK_ORIGINAL/$rel" 2>/dev/null | cut -d' ' -f1)
+  b=$(md5sum < "$live"             2>/dev/null | cut -d' ' -f1)
+  [ -n "$a" ] && [ -n "$b" ] || { echo "KHONG DOC DUOC de so: $rel => DUNG (khong duoc coi la khop)"; exit 1; }
+  checked=$((checked+1))
+  [ "$a" = "$b" ] || { echo "LECH BAN: $rel"; diffs=$((diffs+1)); }
+done < <(cd PACK_SRC && find . -type f -print0)
+[ "$checked" -gt 0 ] || { echo "KHONG SO DUOC FILE NAO => DUNG"; exit 1; }
+if [ "$diffs" -eq 0 ]; then echo "0/$checked file lech => duoc phep ghi de"
+else echo "$diffs/$checked file lech hoac moi => KHONG cp -r ca cay, merge tung hunk (diff3)"; fi
 ```
 - **0 file lệch** ⇒ ghi đè cả pack được.
 - **Có file lệch** ⇒ **KHÔNG `cp -r` cả cây**: giữ file mới của server, chỉ merge đúng dòng/hunk mà pack cần

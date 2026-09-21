@@ -35,11 +35,19 @@ Check existing rule: `Get-NetFirewallRule -Name *ssh* | Format-Table Name, Enabl
 
 ## 3. Connect
 ```bash
-sshpass -p 'PASSWORD' ssh -o StrictHostKeyChecking=no -o ConnectTimeout=8 -o UserKnownHostsFile=/dev/null USER@IP "command"
+# KHÔNG đặt mật khẩu trên command line: argv lộ cho mọi process cùng user + vào shell history + log của agent.
+# Một lần: ghi file 600 rồi nạp bằng -f (hoặc biến môi trường qua -e). KHÔNG dùng -p.
+printf '%s' '<MAT_KHAU>' > ~/.ssh/win_admin_pass && chmod 600 ~/.ssh/win_admin_pass
+sshpass -f ~/.ssh/win_admin_pass ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 USER@IP "command"
+
+# Lần đầu accept-new ghi host key vào ~/.ssh/known_hosts; GHIM fingerprint rồi để mặc định yes về sau:
+ssh-keygen -lf ~/.ssh/known_hosts | grep IP                                     # so với máy Windows:
+# (trên Windows) ssh-keygen -lf C:\ProgramData\ssh\ssh_host_ed25519_key.pub
 ```
-- Quote the password in single quotes — Windows passwords often contain `@` (e.g. `P@ssw0rd!`) and shell eats it unquoted.
+- ⛔ KHÔNG dùng `-o StrictHostKeyChecking=no` / `-o UserKnownHostsFile=/dev/null`: tắt kiểm tra host key **mà vẫn gửi mật khẩu admin** ⇒ một máy khác trả lời trên đường mạng là lấy được credential.
+- Quote mật khẩu bằng file (mục trên) chứ không quote trên lệnh — Windows password hay chứa `@` (`P@ssw0rd`) và shell ăn nếu để trần.
 - Locally-created users (e.g. `<SMB_USER>` added via `net user`) work for SSH even when the main account is MS/Microsoft-account.
-- SMB password often == SSH password for the same user. If `Permission denied`, `session_search` for the `net user` command used when the account was created — the exact password may be there.
+- SMB password often == SSH password for the same user. Nếu `Permission denied`: **đổi mật khẩu** bằng `net user <SMB_USER> <MAT_KHAU_MOI>` trong phiên elevated, KHÔNG đi lục lại mật khẩu trong transcript của agent (`session_search` giữ nguyên credential ⇒ đó là chỗ lộ). Credential chỉ nên nằm ở file 600 hoặc keychain.
 - PowerShell over SSH works: `"powershell -Command \"Get-Service sshd\""` if cmd one-liners fall short.
 
 ## 4. Remove read-only recursively (attrib)
@@ -59,18 +67,19 @@ Root-cause checklist (in order):
    shutdown /r /t 0 /f
    ```
    Takes effect only after reboot. Re-verify after reboot: `reg query ... /v LocalAccountTokenFilterPolicy` → 0x1.
-2. **Machine was reinstalled** — new Win11 builds (26200+) wipe previously-set policies AND recreate user accounts (<WIN_USER>/<PC_NAME> → <PC_NAME> etc.). Check `net user` output; if usernames changed since last session, re-apply LATFP and re-sync creds: `net user <SMB_USER> PASSWORD /active:yes`.
+2. **Machine was reinstalled** — new Win11 builds (26200+) wipe previously-set policies AND recreate user accounts (<WIN_USER>/<PC_NAME> → <PC_NAME> etc.). Check `net user` output; if usernames changed since last session, re-apply LATFP and re-sync creds: `net user <SMB_USER> <MAT_KHAU> /active:yes` (chạy trong phiên không chia sẻ history).
 3. **Isolate server-side vs client-side**: test SMB from the Windows box itself:
    ```cmd
-   net use Z: \\localhost\VoLamTruyenKy /user:<SMB_USER> PASSWORD
+   net use Z: \\localhost\VoLamTruyenKy /user:<SMB_USER>        ::  hỏi mật khẩu tại chỗ, KHÔNG truyền trên lệnh
    ```
    RC=0 = share+user+pass are fine server-side; the failure is the macOS client.
-4. **`mount_smbfs` on macOS is too old for Win11 26200** — even with LATFP set + reboot + local `net use` working, mount_smbfs can still reject. Workaround: **Samba `smbclient`** (negotiates SMB2/3 properly):
+4. **`mount_smbfs` on macOS is too old for Win11 26200** — even with LATFP set + reboot + local `net use` working, mount_smbfs can still reject. Workaround: **Samba `smbclient`** (negotiates SMB2/3 properly), credential trong file 600 chứ không trên argv:
    ```bash
    brew install samba
-   smbclient -L IP -U "USER%PASS" -m SMB3            # list shares
-   smbclient "//IP/SHARE" -U "USER%PASS" -m SMB3 -c "ls"
-   smbclient "//IP/SHARE" -U "USER%PASS" -m SMB3 -c "cd dir; get file /tmp/local"
+   printf 'username=<SMB_USER>\npassword=<MAT_KHAU>\n' > ~/.smbcreds && chmod 600 ~/.smbcreds
+   smbclient -A ~/.smbcreds -L IP -m SMB3                                # list shares
+   smbclient -A ~/.smbcreds "//IP/SHARE" -m SMB3 -c "ls"
+   smbclient -A ~/.smbcreds "//IP/SHARE" -m SMB3 -c "cd dir; get file /tmp/local"
    ```
    Warning `Can't load /opt/homebrew/etc/smb.conf` is harmless. Note: smbclient is command-per-call (no persistent mount) — fine for reading configs/copying files.
 5. **Need a REAL persistent mount (Finder /Volumes)?** mount_smbfs is dead on Win11 26200; go sshfs over SSH (SSH always works):

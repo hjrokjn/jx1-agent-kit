@@ -68,11 +68,8 @@ cả cụm `LUYENCONG_*`/`PARTY_*`/`REST_*`/`LEVEL_*`/`SKILL_*`/`GEAR_*`/`BIKIP_
 hoàn nguyên `sim.entity.lua` mà giữ 12 file guard khác ⇒ **mọi cờ Combat/Bang/xoá NPC bị chặn (fail-closed)** = bot thôi đánh nhau. Phải hoàn nguyên cả cụm.
 
 **Quy tắc từ nay (trước khi ghi đè pack):** so **md5 3 chiều từng file** = bản đang chạy ↔ pack `ORIGINAL-GỐC` ↔ pack bản sửa; file nào lệch ⇒ **merge đúng hunk cần**, KHÔNG `cp -r` cả cây.
-```bash
-for f in $(cd PACK_ORIGINAL && find . -type f); do
-  a=$(md5sum "PACK_ORIGINAL/$f"|cut -c1-8); b=$(md5sum "/home/jxser/${f#./}"|cut -c1-8)
-  [ "$a" = "$b" ] || echo "LECH BAN: $f"; done
-```
+→ Script so md5 đã harden (lặp đúng tập sẽ ghi, `-print0`, so digest đầy đủ, **fail-closed**): xem `skills/vltk-client-modding/references/mod-install-and-debug.md` § 5.
+⚠️ Bản cũ (`for f in $(find ...)` + 8 ký tự đầu) **fail-open**: file không đọc được ⇒ `md5sum` rỗng = rỗng ⇒ in ra không có dòng nào ⇒ dễ đọc thành "0 lệch". Không dùng lại bản đó.
 
 ### Kinh nghiệm dùng lại được (chưng từ pack + điều tra 17/09)
 

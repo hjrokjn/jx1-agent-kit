@@ -64,8 +64,9 @@ nc -zv -w 5 <GAME_HOST_IP> 5622    # expect: succeeded
    ```
 3. Windows scheduled task (create via remote SSH as the admin user; runs elevated, no user action):
    ```cmd
-   schtasks /create /tn wsl-fix /tr C:\ProgramData\wsl-fix.bat /sc minute /mo 5 /ru <adminuser> /rp <pass> /rl highest /f
+   schtasks /create /tn wsl-fix /tr C:\ProgramData\wsl-fix.bat /sc minute /mo 5 /ru SYSTEM /rl highest /f
    ```
+   `/ru SYSTEM` ⇒ Windows KHÔNG lưu mật khẩu user nào cho task (khác `/ru <adminuser> /rp <pass>`, vốn bắt Task Scheduler/LSA giữ credential để chạy lặp mỗi 5 phút). Task SYSTEM vẫn đủ quyền cho `netsh interface portproxy` + firewall.
    `wsl-fix.bat`: if `wsl_ip.txt` exists → read IP → `netsh interface portproxy delete v4tov4 ... 2>nul` + re-`add` + firewall delete/add.
 4. macOS `~/.ssh/config` alias → `ssh <alias>` forever:
    ```
@@ -75,7 +76,7 @@ nc -zv -w 5 <GAME_HOST_IP> 5622    # expect: succeeded
        User root
        IdentityFile ~/.ssh/id_ed25519
    ```
-5. Install pubkey once: `cat ~/.ssh/id_ed25519.pub | sshpass -p ... ssh -p 2222 root@host "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"`.
+5. Install pubkey once: `sshpass -f ~/.ssh/wsl_root_pass ssh -p 2222 root@host "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys" < ~/.ssh/id_ed25519.pub` (mật khẩu trong file 600, không trên argv).
 
 Caveat: if the WSL VM is fully stopped nothing is reachable — the chain only matters while the user's WSL/game server is running.
 
@@ -88,5 +89,5 @@ Caveat: if the WSL VM is fully stopped nothing is reachable — the chain only m
 ## Writing .bat files over remote cmd — don't echo
 `echo` with `%VAR%` gets mangled both as `%%VAR%%` and `^%VAR^%`. Write the .bat locally, then:
 ```bash
-sshpass -p PASS scp /tmp/x.bat 'user@host:C:/ProgramData/x.bat'
+sshpass -f ~/.ssh/win_admin_pass scp /tmp/x.bat 'user@host:C:/ProgramData/x.bat'
 ```

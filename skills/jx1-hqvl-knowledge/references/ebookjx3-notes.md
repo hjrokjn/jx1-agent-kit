@@ -466,7 +466,7 @@ Tất cả chỉ còn tên + mô tả (mọi link Google/MediaFire/MegaShare đ�
   thư mục `map` qua
 - Server Thiện Ác = DEV by Mr ReZo
 - Server Đại Hội bạn Hùng = DEV by notfile
-- Server Thái Sơn Bắc Đẩu v0.2 = DEV by Ohishu (**pass `ohishu`**)
+- Server Thái Sơn Bắc Đẩu v0.2 = DEV by Ohishu (**có pass giải nén, xem README gốc của pack — không ghi giá trị ở đây**)
 - Server Phong Vân = DEV by tungpro
 - Server Độc Bá V2.0 = DEV by kjmbialon (patch: dùng patch full của thaihoa91 rồi đồng bộ)
 - Server Giang Hồ Tình Kiếm (SV Mướp) = DEV by thachlong78
@@ -539,7 +539,7 @@ Dụng ý: **bài 8 Cách 2** — "config bằng tool" (tiếng Việt, bấm **
 [Server]  Pacth=C:\GSV\    IP=10.x.x.x   MAC=0200-4C4F-4F50
 ```
 → Đáng chú ý: tool ghi **IP server + IP client + đường dẫn client/server + MAC**, và có riêng
-**Bishop acc `jx_spn`/pass `12345`** (khác `vlStartup` dùng `txjx`/`1111`) ⇒ **acc Bishop là cấu hình trong file của
+**Bishop acc `jx_spn`/pass của pack** (khác `vlStartup` dùng acc `txjx`/pass khác) ⇒ **acc Bishop là cấu hình trong file của
 từng server pack**, không phải hằng số chung. `MAC=0200-4C4F-4F50` (chuỗi byte "LOOP" = card Loopback).
 
 ### 3. `html/giaodien/phongthan.zip` — 4 spr thanh máu/mana "phong thần" (5.623 B, 2010-09-02)

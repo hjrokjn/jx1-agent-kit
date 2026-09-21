@@ -39,15 +39,22 @@ scripts: <PORTABLE_DIR>/{boot_all.sh,stop_all.sh,fix_config.sh,apply_patch.sh} (
 
 Gameserver nạp `vdk.so` bằng **`LD_PRELOAD` lúc start** ⇒ đổi binary phải restart đúng cách:
 ```bash
+# GATE bắt buộc ngay trong khối này, FAIL-CLOSED: đo lỗi hoặc không đo được ⇒ KHÔNG restart.
+ss_out=$(ss -tn state established 2>/dev/null) || { echo "KHONG DO DUOC (ss loi) => DUNG, khong restart"; exit 1; }
+n=$(printf '%s\n' "$ss_out" | grep -c ':5622' || true)      # grep -c in "0" khi khong co dong nao
+[ "$n" = "0" ] || { echo "CO $n ket noi :5622 => co nguoi choi, DUNG - hen gio vang"; exit 1; }
 pkill -x jx_linux_y; sleep 3
 cd /home/jxser/server1 && setsid env LD_PRELOAD=./vdk.so ./jx_linux_y \
-  ><PORTABLE_DIR>/logs/gameserver.log 2>&1 </dev/null &
+ ><PORTABLE_DIR>/logs/gameserver.log 2>&1 </dev/null &
 ```
 (boot_all.sh chỉ start cái đang DOWN, nên restart riêng jx_linux_y là đủ; KHÔNG đụng bishop/s3relay.)
 
 ⛔ **BẪY `panel_restart.sh`**: `<PORTABLE_DIR>/panel_restart.sh` **CHỈ restart WEB PANEL (:80)**, KHÔNG đụng service game ⇒
 sửa Lua rồi chạy nó sẽ tưởng "đã restart" mà game vẫn chạy code cũ (đã mất thời gian 17/09). Nạp lại Lua server:
 ```bash
+ss_out=$(ss -tn state established 2>/dev/null) || { echo "KHONG DO DUOC (ss loi) => DUNG"; exit 1; }   # GATE như trên
+n=$(printf '%s\n' "$ss_out" | grep -c ':5622' || true)
+[ "$n" = "0" ] || { echo "co nguoi choi hoac khong do duoc => DUNG"; exit 1; }
 pkill -x jx_linux_y; sleep 2; bash <PORTABLE_DIR>/boot_all.sh /home/jxser      # idempotent, start cái thiếu
 ps -o lstart -p $(pgrep -x jx_linux_y)                                            # verify ĐÃ restart đúng giờ
 ```
@@ -55,7 +62,7 @@ ps -o lstart -p $(pgrep -x jx_linux_y)                                          
 - Tick theo **thế giới** (`pworld.lua` OnTimer → `SimCitizen:UpdateStallFlags`) chỉ chạy khi có người chơi ⇒ muốn thấy log loại này phải **có người online**.
 - WSL **không có systemd** ⇒ mọi pack cài bằng unit/drop-in systemd (`jxgame.service.d/vdk.conf`, `simbot-client-bridge.service`…) **không tự chạy** — phải port sang `boot_all.sh`. WSL cũng **không có `python3`** (chỉ python2) ⇒ script bridge python3 phải cài thêm hoặc viết lại.
 
-- **GATE bắt buộc trước khi restart**: `ss -tn state established | grep -c ':5622'` — >0 = đang có người chơi ⇒ DỪNG, hẹn giờ vắng.
+- **GATE người chơi online**: đã **gắn sẵn vào từng khối mutate ở trên** (không còn là gạch đầu dòng rời) — `ss -tn state established | grep -c ':5622'`; đo không được (rỗng/lỗi) cũng **DỪNG** như khi >0. Lưu ý phép đo này chỉ thấy kết nối tới cổng vào game; người chơi đã vào trong map (session đã chuyển sang service game) có thể không còn hiện ở đây ⇒ muốn chắc thì hỏi trực tiếp.
 - Sau restart verify: 5 service UP + port `5622/5001/5003/5004/5005/6666/3306` listen +
   `tail <PORTABLE_DIR>/logs/gameserver.log` (đang "Map was Loaded…", không lỗi).
 - Backup binary trước khi đổi (`cp -p vdk.so vdk.so.bak_$(date +%Y%m%d_%H%M%S)`) + in `md5sum` trước/sau.

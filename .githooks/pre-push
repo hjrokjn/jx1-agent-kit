@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# BẮT BUỘC: chặn push khi scripts/audit.sh FAIL (secret/PII).
+# Cài 1 lần cho repo này:   git config core.hooksPath .githooks
+# Bỏ chặn tạm thời (hiểu rõ rủi ro):  git push --no-verify
+exec "$(git rev-parse --show-toplevel)/scripts/audit.sh"
