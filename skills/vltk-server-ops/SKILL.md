@@ -40,9 +40,12 @@ scripts: <PORTABLE_DIR>/{boot_all.sh,stop_all.sh,fix_config.sh,apply_patch.sh} (
 Gameserver nạp `vdk.so` bằng **`LD_PRELOAD` lúc start** ⇒ đổi binary phải restart đúng cách:
 ```bash
 # GATE bắt buộc ngay trong khối này, FAIL-CLOSED: đo lỗi hoặc không đo được ⇒ KHÔNG restart.
+# Đo CẢ 2 cổng: 5622 (vào game) và 5632 (game-svr). Client mẫu trong repo này đặt GameServPort=5622
+# (sources/client-sample/config/config.ini) ⇒ KHÔNG chắc cổng nào lộ session đã vào map:
+# người đã ở trong map có thể không còn hiện ở đây. Muốn chắc thì hỏi trực tiếp người chơi.
 ss_out=$(ss -tn state established 2>/dev/null) || { echo "KHONG DO DUOC (ss loi) => DUNG, khong restart"; exit 1; }
-n=$(printf '%s\n' "$ss_out" | grep -c ':5622' || true)      # grep -c in "0" khi khong co dong nao
-[ "$n" = "0" ] || { echo "CO $n ket noi :5622 => co nguoi choi, DUNG - hen gio vang"; exit 1; }
+n=$(printf '%s\n' "$ss_out" | grep -cE ':(5622|5632)' || true)   # grep -c in "0" khi khong co dong nao
+[ "$n" = "0" ] || { echo "CO $n ket noi game (5622/5632) => co nguoi choi, DUNG - hen gio vang"; exit 1; }
 pkill -x jx_linux_y; sleep 3
 cd /home/jxser/server1 && setsid env LD_PRELOAD=./vdk.so ./jx_linux_y \
  ><PORTABLE_DIR>/logs/gameserver.log 2>&1 </dev/null &
@@ -53,8 +56,8 @@ cd /home/jxser/server1 && setsid env LD_PRELOAD=./vdk.so ./jx_linux_y \
 sửa Lua rồi chạy nó sẽ tưởng "đã restart" mà game vẫn chạy code cũ (đã mất thời gian 17/09). Nạp lại Lua server:
 ```bash
 ss_out=$(ss -tn state established 2>/dev/null) || { echo "KHONG DO DUOC (ss loi) => DUNG"; exit 1; }   # GATE như trên
-n=$(printf '%s\n' "$ss_out" | grep -c ':5622' || true)
-[ "$n" = "0" ] || { echo "co nguoi choi hoac khong do duoc => DUNG"; exit 1; }
+n=$(printf '%s\n' "$ss_out" | grep -cE ':(5622|5632)' || true)
+[ "$n" = "0" ] || { echo "co nguoi choi (5622/5632) hoac khong do duoc => DUNG"; exit 1; }
 pkill -x jx_linux_y; sleep 2; bash <PORTABLE_DIR>/boot_all.sh /home/jxser      # idempotent, start cái thiếu
 ps -o lstart -p $(pgrep -x jx_linux_y)                                            # verify ĐÃ restart đúng giờ
 ```

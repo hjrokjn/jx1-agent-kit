@@ -29,6 +29,10 @@ echo "== 1. Secret / khoá / IP thật / MAC (toàn repo, kể cả binary) =="
 SEC='((^|[^A-Za-z0-9_])(pass|pwd|passwd|password|matkhau|mk|db_pass|dbpass)["'"'"']? *[:=] *[^ <"'"'"']{3,})'
 SEC="$SEC"'|((^|[^A-Za-z0-9_])(mật khẩu|mat khau)["'"'"']? *[:=] *[^ <"'"'"']{3,})'
 SEC="$SEC"'|((^|[^A-Za-z0-9_])(pass|pwd|password|mật khẩu|mat khau)[ 	]+["'"'"'`]?[0-9][A-Za-z0-9!@#$%^&*_.-]{2,})'
+# Bổ sung sau audit run-2: dạng "từ khoá + VÀI TỪ Ở GIỮA + giá trị" (vd: "pass giải nén `x`") và dạng
+# từ khoá + giá trị CHỨA CHỮ SỐ (vd: "pass 12345") — đều là mật khẩu thật nhưng 3 dòng trên bỏ sót.
+SEC="$SEC"'|((^|[^A-Za-z0-9_-])(pass|pwd|password|mật khẩu|mat khau)[^A-Za-z0-9_]{0,24}["'"'"'`][A-Za-z0-9!@#$%^&*_.-]{3,}["'"'"'`])'
+SEC="$SEC"'|((^|[^A-Za-z0-9_-])(pass|pwd|password|mật khẩu|mat khau)[^A-Za-z0-9_]{0,24}[A-Za-z][A-Za-z0-9!@#$%^&*_.-]*[0-9][A-Za-z0-9!@#$%^&*_.-]{1,})' 
 SEC="$SEC"'|((^|[^A-Za-z0-9_])(pass|pwd|password|mật khẩu|mat khau)[ 	]+["'"'"'`][A-Za-z0-9!@#$%^&*_.-]{3,}["'"'"'`])'
 SEC="$SEC"'|((^|[^A-Za-z0-9_])(api[_-]?key|apikey|access[_-]?key|client[_-]?secret|auth[_-]?token|bearer|token|secret)["'"'"']? *[:=] *[^ <"'"'"']{6,})'
 SEC="$SEC"'|(sk-[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{20,}|ghp_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,})'
@@ -55,7 +59,7 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
     echo "!! BỎ QUA: $ncommits commit — quét lịch sử quá lớn, chạy tay: git log -p --all | grep -nE '<pattern>'"
     hist_warn=1
   else
-    hist=$(git grep -InEa "$SEC" $(git rev-list --all 2>/dev/null) 2>/dev/null | sed 's/^[0-9a-f]\{7,40\}://' | sort -u | grep -vE "$ALLOW_LINE" || true)
+    hist=$(git grep -InEa "$SEC" $(git rev-list --all 2>/dev/null) -- . ':!scripts/audit.sh' 2>/dev/null | sed 's/^[0-9a-f]\{7,40\}://' | sort -u | grep -vE "$ALLOW_LINE" || true)
     if [ -n "$hist" ]; then
       echo "$hist" | head -40
       echo "!! CẢNH BÁO: lịch sử còn $(printf '%s\n' "$hist" | wc -l | tr -d ' ') dòng nghi secret."

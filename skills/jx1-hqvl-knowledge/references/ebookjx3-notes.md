@@ -85,7 +85,7 @@ Bản text đã bóc HTML (26 file, tên file = path gốc với `/`→`__`): **
   `data/*.pak` từ quán net qua USB 2GB (tài liệu nói **chỉ copy pak cần thiết**, không cần hết; "ai có khả năng" thì
   copy cả thư mục DATA) → cắm về, cut hết pak vào `DATA` của client.
 - **Patch client full của thaihoa91** (5 part MediaFire, mirror MegaShare của sandaru) — giải nén, để đâu cũng được.
-- **Server mẫu: TSBD của ohishu** (pass giải nén `ohishu`), đặt vd `D:\serverJX`. Tính năng liệt kê: nhiệm vụ Dã Tẩu
+- **Server mẫu: TSBD của ohishu** (có pass giải nén — xem README gốc của pack, không ghi giá trị ở đây), đặt vd `D:\serverJX`. Tính năng liệt kê: nhiệm vụ Dã Tẩu
   (Kiếm Địa Đồ Chí, Đánh quái, Kiếm Phúc Duyên tiểu/trung/đại), 18 map train + 18 map nhiệm vụ Dã Tẩu, event (Hoàng Kim
   Thạch, Thần Bí Bảo Rương, MĐTB, Thảo Mộc Cung Đình), sự kiện chế tạo thuyền (gặp Xa Phu để lên thuyền, **15 phút cập
   bến PLĐ săn boss vàng**), liên đấu **8h–12h–15h–21h** hằng ngày, Tống Kim, bang hội, luyện % skill **9x/12x/15x**,

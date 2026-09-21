@@ -87,7 +87,7 @@ npcIdx	category	npcName	cost
 4. (Tuỳ chọn) stall/dạ tầu: cần node có `isNearAtraction > 0` (trung tâm thành) — `libs/data.lua` tự gom;
    Dạ Tầu tự tính `daTauNodes` (node quanh Dạ Tầu <10 ô) — muốn bot bán quanh Dạ Tầu phải có điểm "Dạ Tầu".
 5. Thêm câu chat nếu muốn (`chat.txt`).
-6. Restart `jx_linux_y` (script nạp RAM lúc start) rồi vào map kiểm tra.
+6. Restart `jx_linux_y` (script nạp RAM lúc start) rồi vào map kiểm tra. — cổng người-chơi BẮT BUỘC trước khi giết game: `skills/vltk-server-ops/SKILL.md` (mục restart, fail-closed).
 
 ## 10. Lệnh GM liên quan
 

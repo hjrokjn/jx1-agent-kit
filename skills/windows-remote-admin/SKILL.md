@@ -37,7 +37,10 @@ Check existing rule: `Get-NetFirewallRule -Name *ssh* | Format-Table Name, Enabl
 ```bash
 # KHÔNG đặt mật khẩu trên command line: argv lộ cho mọi process cùng user + vào shell history + log của agent.
 # Một lần: ghi file 600 rồi nạp bằng -f (hoặc biến môi trường qua -e). KHÔNG dùng -p.
-printf '%s' '<MAT_KHAU>' > ~/.ssh/win_admin_pass && chmod 600 ~/.ssh/win_admin_pass
+# Tạo file 600 KHÔNG để mật khẩu trên command line (argv lộ cho mọi process cùng user + shell history + log agent):
+(umask 077; read -rs -p 'Windows admin password: ' PW && printf '%s' "$PW" > ~/.ssh/win_admin_pass; unset PW)
+#   ⛔ KHÔNG: printf '%s' 'matkhau' > ~/.ssh/win_admin_pass   (mật khẩu thành tham số của printf)
+chmod 600 ~/.ssh/win_admin_pass
 sshpass -f ~/.ssh/win_admin_pass ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 USER@IP "command"
 
 # Lần đầu accept-new ghi host key vào ~/.ssh/known_hosts; GHIM fingerprint rồi để mặc định yes về sau:
@@ -76,7 +79,7 @@ Root-cause checklist (in order):
 4. **`mount_smbfs` on macOS is too old for Win11 26200** — even with LATFP set + reboot + local `net use` working, mount_smbfs can still reject. Workaround: **Samba `smbclient`** (negotiates SMB2/3 properly), credential trong file 600 chứ không trên argv:
    ```bash
    brew install samba
-   printf 'username=<SMB_USER>\npassword=<MAT_KHAU>\n' > ~/.smbcreds && chmod 600 ~/.smbcreds
+   (umask 077; read -rs -p 'SMB password: ' PW && printf 'username=<SMB_USER>\npassword=%s\n' "$PW" > ~/.smbcreds; unset PW); chmod 600 ~/.smbcreds
    smbclient -A ~/.smbcreds -L IP -m SMB3                                # list shares
    smbclient -A ~/.smbcreds "//IP/SHARE" -m SMB3 -c "ls"
    smbclient -A ~/.smbcreds "//IP/SHARE" -m SMB3 -c "cd dir; get file /tmp/local"
@@ -86,7 +89,11 @@ Root-cause checklist (in order):
    ```bash
    brew install --cask macfuse        # kernel ext — REQUIRES manual user approval + reboot
    brew install gromgit/fuse/sshfs-mac
-   sshfs user@IP:"E:/share/path" /tmp/mnt -p 22 -o password_stdin,StrictHostKeyChecking=no,UserKnownHostsFile=/dev/null,volname=JX1,reconnect <<< 'PASSWORD'
+   sshfs user@IP:"E:/share/path" /tmp/mnt -p 22 \
+     -o password_stdin,StrictHostKeyChecking=accept-new,volname=JX1,reconnect < ~/.ssh/win_admin_pass
+   #  ⛔ KHÔNG dùng -o StrictHostKeyChecking=no / -o UserKnownHostsFile=/dev/null (đúng cặp mà mục 3 cấm:
+   #     tắt kiểm tra host key MÀ vẫn gửi mật khẩu ⇒ máy khác trả lời trên đường mạng là lấy được credential).
+   #     Ghim fingerprint trước (mục 3), rồi mật khẩu lấy từ file 600 — không để trên argv, không here-string.
    ```
    ⚠️ **macOS blocks the macfuse kext from CLI** — `kextload` fails (KMErrorDomain 71 dependency error), `sysctl vfs.generic.fuse` empty. The USER must open System Settings → General → Privacy & Security → Security → **Allow** "macfuse" → **reboot** before sshfs mounts. Plan this as an explicit user hand-off; nothing on the CLI side makes it load.
 

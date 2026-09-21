@@ -45,7 +45,18 @@ Nhiều cột tiền tệ trống = món chỉ bán bằng loại tiền đã đ
    - `server1/settings/`
    - `gateway/s3relay/relaysetting/syncfiles/settings/`
    - `<CLIENT>/settings/`
-5. **Restart cả game và server** rồi kiểm tra trong game.
+5. **Kiểm tra lại TẠI CHỖ trước khi restart** (chép thiếu 1 nơi = client/relay giữ bản cũ, xem mục 1):
+   ```bash
+   for d in /home/jxser/server1/settings \
+            /home/jxser/gateway/s3relay/relaysetting/syncfiles/settings \
+            "<CLIENT>/settings"; do
+     md5sum "$d/goods.txt" "$d/buysell.txt" 2>/dev/null || echo "THIEU FILE o $d"
+   done
+   wc -l /home/jxser/server1/settings/goods.txt          # số dòng phải khớp file đã duyệt
+   head -1 /home/jxser/server1/settings/buysell.txt      # dòng 1 = tên shop theo cột: xoá shop là LỆCH ID
+   ```
+   Ba dòng md5 phải GIỐNG nhau; lệch/mất file ⇒ DỪNG, chép lại cho đủ 3 nơi. Giữ `.bak` của cả 2 file ở cả 3 nơi.
+6. **Restart cả game và server** (restart theo cổng người-chơi ở `skills/vltk-server-ops/SKILL.md`) rồi kiểm tra trong game.
 
 Mở shop bằng script: **`Sale(ID, kiểu)`** — `ID` = id cửa hàng; kiểu (v6): `0` tiền vạn · `1` phúc duyên · `2` danh vọng ·
 `3` tích lũy TK · `4` vinh dự (mặc định `0`); v8 mới xác nhận được kiểu `0` (tài liệu ghi "chưa rõ" các kiểu sau).

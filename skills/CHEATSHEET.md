@@ -77,7 +77,7 @@ ssh <SSH_ALIAS> 'pgrep -x jx_linux_y'                        # game có chạy k
 ssh <SSH_ALIAS> 'tail -50 /home/jxser/server1/Logs/KSG_LoginOutLog_*.log'   # player vào/ra, timeout
 ssh <SSH_ALIAS> 'grep -c "Login failed" /home/jxser/gateway/Logs/*.log'     # lỗi login
 ssh <SSH_ALIAS> 'cd /home/jxser && tar czf /tmp/x.tgz <path>' && scp jx1:/tmp/x.tgz .   # kéo code về grep local
-ssh <SSH_ALIAS> 'pkill -x jx_linux_y; sleep 2; bash <PORTABLE_DIR>/boot_all.sh /home/jxser'  # NẠP LẠI LUA server
+ssh <SSH_ALIAS> 'n=$(ss -tn state established | grep -cE ":(5622|5632)"); [ "$n" = 0 ] || { echo "CO $n ket noi game => DUNG"; exit 1; }; pkill -x jx_linux_y; sleep 2; bash <PORTABLE_DIR>/boot_all.sh /home/jxser'  # NẠP LẠI LUA server (CÓ CỔNG chặn khi có người chơi — xem vltk-server-ops)
 #  ⚠️ panel_restart.sh CHỈ restart web panel :80 — không đụng service game. Lua print -> server1/Logs/KSG_ScriptOutputLog_<ngày>.txt
 ```
 

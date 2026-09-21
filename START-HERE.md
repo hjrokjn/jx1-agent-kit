@@ -35,7 +35,7 @@ Mục tiêu: **rút ngắn đường mò và tiết kiệm token**. Đọc đún
 2. Backup                           → cp f f.bak-$(date +%Y%m%d_%H%M%S)   (hoặc rename trên share SMB)
 3. Sửa (giữ encoding + CRLF)         → .lua/settings = iso-8859-1/TCVN3; .ini client = CRLF
 4. Verify nội dung                   → md5 / diff trước–sau, đếm {} cân bằng với Lua
-5. Restart đúng cấp                  → script nạp RAM lúc start ⇒ PHẢI restart jx_linux_y
+5. Restart đúng cấp                  → script nạp RAM lúc start ⇒ PHẢI restart jx_linux_y — cổng người-chơi BẮT BUỘC trước khi giết game: `skills/vltk-server-ops/SKILL.md` (mục restart, fail-closed)
 6. Test trong game                   → user tự test (agent không tự mở client)
 7. Ghi lại kinh nghiệm               → patch skill tương ứng (1–3 dòng)
 ```

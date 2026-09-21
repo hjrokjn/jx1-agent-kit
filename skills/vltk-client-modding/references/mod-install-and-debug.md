@@ -65,7 +65,10 @@ Chữ Việt trong README/comment mod đời cũ ở **bảng mã TCVN3 (ABC)** 
 Chuyển bằng npm `vietnamese-conversion` (Node ≥18; đừng dùng python):
 
 ```bash
-cd /tmp && npm i vietnamese-conversion
+cd /tmp && npm i --ignore-scripts --no-save vietnamese-conversion@<GHIM_VERSION>
+#  ⛔ KHÔNG `npm i <tên>` trôi nổi: tên trên registry có thể đổi nội dung bất cứ lúc nào,
+#     và npm chạy lifecycle script (preinstall/postinstall) với quyền của chính bạn.
+#     Ghim version + ghi lại integrity: `npm view vietnamese-conversion@<version> dist.integrity`
 node -e 'const vc=require("vietnamese-conversion"),fs=require("fs");
          const [f,m]=process.argv.slice(2),b=fs.readFileSync(f);
          process.stdout.write(vc.toUnicode(b.toString(m==="raw"?"latin1":"utf8"),"tcvn3"))' <file> utf8
@@ -98,15 +101,18 @@ while IFS= read -r -d '' f; do                 # -print0 + read -d '' ⇒ tên f
   rel="${f#./}"; live="/home/jxser/$rel"
   [ -f "PACK_ORIGINAL/$rel" ] || { echo "THIEU file trong pack goc: $rel => DUNG"; exit 1; }
   [ -f "$live" ] || { echo "CHUA CO tren server: $rel (file moi) => KHONG ghi de ca cay"; diffs=$((diffs+1)); continue; }
-  a=$(md5sum < "PACK_ORIGINAL/$rel" 2>/dev/null | cut -d' ' -f1)
-  b=$(md5sum < "$live"             2>/dev/null | cut -d' ' -f1)
-  [ -n "$a" ] && [ -n "$b" ] || { echo "KHONG DOC DUOC de so: $rel => DUNG (khong duoc coi la khop)"; exit 1; }
+  a=$(md5sum < "PACK_SRC/$rel"       2>/dev/null | cut -d' ' -f1)   # bytes SẼ GHI
+  b=$(md5sum < "$live"               2>/dev/null | cut -d' ' -f1)   # bản đang chạy
+  c=$(md5sum < "PACK_ORIGINAL/$rel"  2>/dev/null | cut -d' ' -f1)   # baseline trong pack
+  [ -n "$a" ] && [ -n "$b" ] && [ -n "$c" ] || { echo "KHONG DOC DUOC de so: $rel => DUNG (khong duoc coi la khop)"; exit 1; }
   checked=$((checked+1))
-  [ "$a" = "$b" ] || { echo "LECH BAN: $rel"; diffs=$((diffs+1)); }
+  if [ "$a" = "$b" ]; then :                                     # pack ghi ra ĐÚNG bản đang chạy
+  elif [ "$c" = "$b" ]; then :                                   # update sạch từ cùng baseline
+  else echo "XUNG DOT: $rel (pack_sua != dang_chay, baseline != dang_chay) => merge hunk, KHONG de ca cay"; diffs=$((diffs+1)); fi
 done < <(cd PACK_SRC && find . -type f -print0)
 [ "$checked" -gt 0 ] || { echo "KHONG SO DUOC FILE NAO => DUNG"; exit 1; }
-if [ "$diffs" -eq 0 ]; then echo "0/$checked file lech => duoc phep ghi de"
-else echo "$diffs/$checked file lech hoac moi => KHONG cp -r ca cay, merge tung hunk (diff3)"; fi
+if [ "$diffs" -eq 0 ]; then echo "0/$checked file xung dot => duoc phep ghi de"
+else echo "$diffs/$checked file xung dot/moi => KHONG cp -r ca cay, merge tung hunk (diff3)"; fi
 ```
 - **0 file lệch** ⇒ ghi đè cả pack được.
 - **Có file lệch** ⇒ **KHÔNG `cp -r` cả cây**: giữ file mới của server, chỉ merge đúng dòng/hunk mà pack cần

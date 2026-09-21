@@ -32,7 +32,7 @@ Modding the JX1 (Võ Lâm Truyền Kỳ / Kiếm Thế) Windows client UI. Serve
 
 ## Access (SMB)
 
-- Use `smbclient "//<host>/VoLamTruyenKy" -U "user%pass" -m SMB3 -c "..."`.
+- Use `smbclient -A ~/.smbcreds "//<host>/VoLamTruyenKy" -m SMB3 -c "..."` (file 600; cách tạo: `references/gbk-smbclient.md`). ⛔ KHÔNG `-U "user%pass"` — mật khẩu vào argv + shell history.
 - **GBK filenames**: Chinese filenames on the share are GBK. `smbclient get/put` with UTF-8 Chinese names FAILS silently (0 files). Use the raw mojibake name exactly as `ls` prints it (e.g. `¶¥²¿¿ØÖÆÌõ.ini` = 顶部控制条.ini, `ÉúÃüÌõ.spr` = 生命条.spr, folder `Ö÷½çÃæ` = 主界面). Listing + copying the exact byte string works.
 - Verify every upload: `get` it back and `diff` against local. `put` success line says "putting file" (not "getting") — grep both.
 - `rename` for backup before editing: `rename file.ini file.ini.bak_<tag>`. Silent success — confirm with `ls *bak*`.
@@ -335,7 +335,7 @@ VoLamTruyenKy/
   TOOL/     <- ui1600 (UI unpack sẵn), ResolutionHook.0.0.2, VLTK_Launcher.rar
 ```
 
-- Truy cập: `smbclient "//<GAME_HOST_IP>/VoLamTruyenKy" -U "<SMB_USER>%<pass>" -m SMB3` (pass trong memory; mount_smbfs FAIL trên Win11 — luôn dùng smbclient)
+- Truy cập: `smbclient -A ~/.smbcreds "//<GAME_HOST_IP>/VoLamTruyenKy" -m SMB3` (credential ở file 600, không trên argv; mount_smbfs FAIL trên Win11 — luôn dùng smbclient)
 - Access nhanh: `cd CLIENT\ui\ctc; get <file> /tmp/x.ini; put /tmp/y.ini <file>`
 
 ## Cơ chế theme + resolution (đã solve 8/2026)

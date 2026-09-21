@@ -13,7 +13,8 @@ smbclient -A ~/.smbcreds "//<GAME_HOST_IP>/VoLamTruyenKy" -m SMB3 \
 ```
 - `¶¥²¿¿ØÖÆÌõ.ini` = mojibake của `顶部控制条.ini`
 - KHÔNG được gõ `顶部控制条.ini` trực tiếp (UTF-8 → fail)
-- Credential: `printf 'username=<SMB_USER>\npassword=<MAT_KHAU>\n' > ~/.smbcreds && chmod 600 ~/.smbcreds` rồi dùng `-A ~/.smbcreds`. KHÔNG truyền `-U "user%pass"` (mật khẩu vào argv + shell history).
+- Credential: `(umask 077; read -rs -p 'SMB password: ' PW && printf 'username=<SMB_USER>\npassword=%s\n' "$PW" > ~/.smbcreds; unset PW); chmod 600 ~/.smbcreds` rồi dùng `-A ~/.smbcreds`.
+- ⛔ KHÔNG truyền `-U "user%pass"` (mật khẩu vào argv + shell history), và cũng KHÔNG `printf` mật khẩu ra command line (cùng rò rỉ). File phải được tạo dưới `umask 077` để 0600 có ngay từ lúc tạo, không chmod sau.
 
 ## Decode mojibake → tên thật (Python)
 ```python

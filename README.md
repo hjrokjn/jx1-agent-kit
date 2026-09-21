@@ -44,7 +44,7 @@ NOTICE.md                     # nguồn gốc & bản quyền
 
 ## Luật sắt (rút từ lỗi thật)
 
-- Script server **nạp RAM lúc start** ⇒ đè file phải **restart `jx_linux_y`**; luôn backup `.bak` trước.
+- Script server **nạp RAM lúc start** ⇒ đè file phải **restart `jx_linux_y`**; luôn backup `.bak` trước. — cổng người-chơi BẮT BUỘC trước khi giết game: `skills/vltk-server-ops/SKILL.md` (mục restart, fail-closed).
 - `skills.txt` sửa mà không đối chiếu `.lua` + `Missile.txt` ⇒ thuộc tính **rỗng âm thầm, không báo lỗi**.
 - Lua JX1 là **Lua 4.x**: không `string.match/gsub`; env timer **không thấy global** ⇒ phải cache refs.
 - Engine **không stick** state bot (`SetTmpCamp`) và **không có `SetNpcPos`** ⇒ enforce mỗi tick / pre-spawn.

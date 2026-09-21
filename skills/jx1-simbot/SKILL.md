@@ -126,7 +126,7 @@ Bảng đầy đủ + hàm nào bị engine bỏ qua: `references/engine-api.md`
   (pre-spawn), không teleport sau.
 - **`SetTmpCamp` không "stick"** (engine ghi đè) → phải enforce lại mỗi tick qua watchdog sweep `fighterList`
   (~0.22s), và cẩn thận idx bot bị tái dùng cho sim khác (kéo xe) → kiểm `m_NpcIdx2BangIdx` trước khi ghi.
-- **Sửa file script phải restart `jx_linux_y`** mới có hiệu lực; backup `.bak` trước, verify md5 sau.
+- **Sửa file script phải restart `jx_linux_y`** mới có hiệu lực; backup `.bak` trước, verify md5 sau. — cổng người-chơi BẮT BUỘC trước khi giết game: `skills/vltk-server-ops/SKILL.md` (mục restart, fail-closed).
 - Đè/đổi thứ tự NPC hay map ID trong `maplist/worldset/npcs` → bot spawn sai chỗ hoặc không thấy.
 - Debug: `OutputMsg` (hiện luôn), `SimThatThanh.DEBUG_LOG = 1` (bật log file), các lệnh GM kiểm tra:
   `/Lua SimTDC_InspectBots()`, `...InspectBots(926)`, `Status`, `FixAll`.

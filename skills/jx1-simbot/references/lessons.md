@@ -80,4 +80,4 @@ rồi `iconv`/bảng mã khi cần xem chữ có dấu, hoặc coi phần code l
 2. Ưu tiên **cờ config** (kiểu `SIMBOT_XXX = 0/1`) để tắt nhanh khi lỗi — server này toàn làm vậy
    (`SIMBOT_AGGRO_PLAYER`, `SIMBOT_TRANPHAI`, `SIMBOT_BUFF_REALCAST`, `SIMBOT_NOFIGHT_MAPS`…).
 3. Đừng tin state engine sau 1 lần gọi — cần **enforce mỗi tick** + guard idx tái dùng.
-4. Test trong game bằng menu Triệu Mẫn / lệnh GM, rồi restart `jx_linux_y`.
+4. Test trong game bằng menu Triệu Mẫn / lệnh GM, rồi restart `jx_linux_y` — cổng người-chơi BẮT BUỘC trước khi giết game: `skills/vltk-server-ops/SKILL.md` (mục restart, fail-closed).
